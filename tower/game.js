@@ -28,7 +28,17 @@
     '#kkm-tower .kkm-table th{background:#fff1cc;}',
     '#kkm-tower .kkm-table tr.kkm-me td{background:#e3f2fd;font-weight:bold;}',
     '#kkm-tower .kkm-empty{text-align:center;color:#666;margin:8px 0;}',
-    '#kkm-tower .kkm-note{font-size:0.9em;color:#777;line-height:1.5;margin:10px 0 0;text-align:center;}'
+    '#kkm-tower .kkm-note{font-size:0.9em;color:#777;line-height:1.5;margin:10px 0 0;text-align:center;}',
+    '#kkm-tower .kkm-ctrl{display:flex;justify-content:center;margin:10px 0 0;}',
+    '#kkm-tower .kkm-fbtn{font:inherit;font-size:15px;font-weight:bold;line-height:1.2;min-height:40px;padding:6px 18px;margin:0;border-radius:999px;border:2px solid #3a9ad9;background:#fff;color:#1d6fa5;cursor:pointer;box-shadow:none;}',
+    // 크게 보기: 게임 상자만 화면 전체로 옮겨 그린다 (안드로이드·아이패드는 진짜 전체 화면, 아이폰은 화면 꽉 채우기). 이때는 스크롤이 안 된다.
+    '#kkm-tower.kkm-fullwrap{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;max-width:none;width:auto;height:auto;margin:0;background:#f7fbff;overscroll-behavior:contain;touch-action:none;}',
+    '#kkm-tower .kkm-box.kkm-full{height:100%;box-sizing:border-box;border:0;border-radius:0;display:flex;flex-direction:column;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));}',
+    '#kkm-tower .kkm-full .kkm-title,#kkm-tower .kkm-full .kkm-help,#kkm-tower .kkm-full .kkm-myname{display:none;}',
+    '#kkm-tower .kkm-full .kkm-area{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;}',
+    '#kkm-tower .kkm-full .kkm-cv{flex:none;touch-action:none;}',
+    '#kkm-tower .kkm-full .kkm-ctrl{margin:8px 0 0;}',
+    '#kkm-tower .kkm-full .kkm-rankmsg{margin:6px 0 0;min-height:0;}'
   ].join('\n');
 
   function el(tag, cls, text) {
@@ -63,7 +73,14 @@
   var cv = el('canvas', 'kkm-cv');
   cv.tabIndex = 0;
   cv.setAttribute('aria-label', '블록 탑 쌓기 게임 화면. 누르거나 스페이스 키로 블록을 놓아요.');
-  box.appendChild(cv);
+  var area = el('div', 'kkm-area');   // 크게 보기에서 게임 판이 차지할 빈 곳
+  area.appendChild(cv);
+  box.appendChild(area);
+  var ctrl = el('div', 'kkm-ctrl');
+  var fullBtn = el('button', 'kkm-fbtn', '크게 보기');
+  fullBtn.type = 'button';
+  ctrl.appendChild(fullBtn);
+  box.appendChild(ctrl);
   var rankMsg = el('p', 'kkm-rankmsg', '');
   box.appendChild(rankMsg);
   root.appendChild(box);
@@ -246,7 +263,70 @@
   }
   cv.addEventListener('keydown', function (e) {
     if (e.key === ' ' || e.key === 'Enter') { tap(e); }
+    else if (e.key === 'Escape') { if (isFull) { exitFull(); e.preventDefault(); } }
   });
+
+  // ---- 크게 보기 ----
+  // 게임 상자를 글 밖(body 맨 끝)의 화면 가득한 상자로 옮긴다. 꾸밈 규칙이 '#kkm-tower' 로 시작해서 그동안 이름표(id)를 넘겨준다.
+  var isFull = false, wentFs = false, savedY = 0;
+  var full = el('div', '');
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function quiet(p) { if (p) { if (p['catch']) { p['catch'](function () {}); } } }
+  function sizeBoard() {   // 남은 빈 곳에 세로로 긴 게임 판이 꽉 차게 너비를 정한다
+    if (!isFull) { cv.style.width = ''; resize(); return; }
+    var w = area.clientWidth, h = area.clientHeight;
+    cv.style.width = Math.max(120, Math.floor(Math.min(w, h * W / H))) + 'px';
+    resize();
+  }
+  function sizeSoon() {
+    sizeBoard();
+    window.requestAnimationFrame(sizeBoard);
+    setTimeout(sizeBoard, 350);   // 전체 화면으로 바뀌는 데 시간이 걸리는 폰이 있어서 한 번 더
+  }
+  function enterFull() {
+    if (isFull) { return; }
+    isFull = true;
+    savedY = window.pageYOffset || 0;
+    root.id = 'kkm-tower-home';
+    full.id = 'kkm-tower';
+    full.className = 'kkm-fullwrap';
+    full.appendChild(box);
+    document.body.appendChild(full);
+    box.className = 'kkm-box kkm-full';
+    fullBtn.textContent = '작게 보기';
+    document.documentElement.style.overflow = 'hidden';
+    var rq = full.requestFullscreen || full.webkitRequestFullscreen;   // 아이폰은 없음 → 화면 꽉 채우기로만
+    if (rq) { try { quiet(rq.call(full)); } catch (er) {} }
+    sizeSoon();
+  }
+  function exitFull() {
+    if (!isFull) { return; }
+    isFull = false;
+    wentFs = false;
+    if (fsEl()) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) { try { quiet(ex.call(document)); } catch (er) {} }
+    }
+    full.removeAttribute('id');
+    root.id = 'kkm-tower';
+    root.insertBefore(box, root.firstChild);
+    if (full.parentNode) { full.parentNode.removeChild(full); }
+    box.className = 'kkm-box';
+    fullBtn.textContent = '크게 보기';
+    document.documentElement.style.overflow = '';
+    sizeBoard();
+    window.scrollTo(0, savedY);
+  }
+  function onFs() {   // 뒤로 가기·ESC 로 전체 화면이 풀리면 크게 보기도 같이 닫는다
+    if (fsEl()) { wentFs = true; }
+    else if (wentFs) { exitFull(); }
+    if (isFull) { sizeSoon(); }
+  }
+  document.addEventListener('fullscreenchange', onFs);
+  document.addEventListener('webkitfullscreenchange', onFs);
+  window.addEventListener('resize', function () { if (isFull) { sizeSoon(); } });
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', function () { if (isFull) { sizeBoard(); } }); }
+  fullBtn.addEventListener('click', function () { if (isFull) { exitFull(); } else { enterFull(); } });
 
   // ---- 움직이기 ----
   function update(dt) {
@@ -345,4 +425,5 @@
   reset();
   window.requestAnimationFrame(frame);
   loadBoard();
+  if (location.search.indexOf('full=1') !== -1) { enterFull(); }   // 게임 모음에서 열면 처음부터 크게 보기
 })();

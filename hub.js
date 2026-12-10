@@ -132,7 +132,7 @@
     bar.appendChild(x);
     overlay.appendChild(bar);
     var f = el('iframe', 'kg-frame');
-    f.src = BASE + g.id + '/';
+    f.src = BASE + g.id + '/?full=1';   // 처음부터 크게 보기 (스크롤 없이)
     f.title = g.title;
     f.setAttribute('allow', 'fullscreen; autoplay');
     f.setAttribute('allowfullscreen', '');

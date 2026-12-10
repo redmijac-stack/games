@@ -809,4 +809,5 @@
     document.head.appendChild(sc);
   }
   loadBoard();
+  if (location.search.indexOf('full=1') !== -1) { enterFull(); }   // 게임 모음에서 열면 처음부터 크게 보기
 })();
