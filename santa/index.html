@@ -8,7 +8,7 @@
 <style>html,body{margin:0;background:#0a281e;font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;}#kkm-santa{margin:12px auto !important;padding:0 8px;}</style>
 </head>
 <body>
-<!-- 꼬막's 산타의 선물 쌓기 + 이번 주 순위 (2026-12-09 마이클). 티스토리 HTML 모드에 이 파일 전체를 그대로 붙여 넣는다. -->
+<!-- 꼬막's 산타의 선물 쌓기 + 역대 순위 TOP 5 (2026-12-09 마이클, 12-10 이번 주 순위 → 역대 TOP 5). 티스토리 HTML 모드에 이 파일 전체를 그대로 붙여 넣는다. -->
 <!-- 편집기가 망가뜨리지 않게 스크립트 안에 '<' 와 '&' 글자를 일부러 안 썼다. 물리 엔진(Matter.js)은 스크립트가 직접 불러온다. 순위는 짝 맞추기·탑 쌓기와 같은 구글 시트 웹 앱('산타' 탭). -->
 <div id="kkm-santa">
 <p style="text-align:center;background:#fff4e5;border:1px dashed #f08c00;padding:12px;">게임을 불러오는 중이에요. 이 글자가 계속 보이면 새로 고침을 해 주세요.</p>
@@ -98,7 +98,6 @@
     '#kkm-santa .ks-full .ks-area{grid-column:2;grid-row:1 / 4;align-self:stretch;}',
     '#kkm-santa .ks-full .ks-ctrl{grid-column:3;grid-row:1;flex-direction:column;align-items:center;margin:0;}',
     '#kkm-santa .ks-full .ks-rankmsg{grid-column:3;grid-row:2;margin:8px 0 0;}',
-    '#kkm-santa .ks-full .ks-evermsg{grid-column:3;grid-row:3;}',
     '}',
     '#kkm-santa .ks-rankmsg{font-size:1.05em;font-weight:bold;color:#ffcf4d;margin:10px 0 0;text-align:center;min-height:1.4em;}',
     '#kkm-santa .ks-otitle{font-family:Jua,sans-serif;font-size:1.15em;color:#ffcf4d;margin:16px 0 8px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15);text-align:center;}',
@@ -109,8 +108,7 @@
     '#kkm-santa .ks-ball{flex:none;display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;font-size:15px;font-style:normal;}',
     '#kkm-santa .ks-tip{font-size:0.9em;line-height:1.55;color:#cfe3d6;margin:12px 6px 0;text-align:center;}',
     '#kkm-santa .ks-rank{margin-top:16px;background:#fffdf5;border:2px solid #f0a020;border-radius:14px;padding:14px 12px;}',
-    '#kkm-santa .ks-rtitle{font-size:1.3em;font-weight:bold;margin:0 0 4px;text-align:center;}',
-    '#kkm-santa .ks-week{font-size:0.95em;color:#666;margin:0 0 10px;text-align:center;}',
+    '#kkm-santa .ks-rtitle{font-size:1.3em;font-weight:bold;margin:0 0 10px;text-align:center;}',
     '#kkm-santa .ks-tabs{display:flex;gap:6px;justify-content:center;margin:0 0 10px;}',
     '#kkm-santa .ks-tab{font-family:inherit;font-size:15px;min-height:36px;padding:4px 14px;background:#fff;color:#7a4b00;border:1px solid #f0a020;}',
     '#kkm-santa .ks-tab.ks-tabon{background:#f0a020;color:#fff;}',
@@ -118,8 +116,6 @@
     '#kkm-santa .ks-table th,#kkm-santa .ks-table td{border:1px solid #e5d3a8;padding:6px 5px;text-align:center;}',
     '#kkm-santa .ks-table th{background:#fff1cc;}',
     '#kkm-santa .ks-table tr.ks-me td{background:#e3f2fd;font-weight:bold;}',
-    '#kkm-santa .ks-etitle{font-size:1.15em;font-weight:bold;margin:16px 0 6px;text-align:center;}',
-    '#kkm-santa .ks-evermsg{margin:2px 0 0;font-size:0.95em;min-height:0;}',
     '#kkm-santa .ks-empty{text-align:center;color:#666;margin:8px 0;}',
     '#kkm-santa .ks-note{font-size:0.9em;color:#777;line-height:1.5;margin:10px 0 0;text-align:center;}'
   ].join('\n');
@@ -240,8 +236,6 @@
 
   var rankMsg = el('p', 'ks-rankmsg', '');
   box.appendChild(rankMsg);
-  var everMsg = el('p', 'ks-rankmsg ks-evermsg', '');
-  box.appendChild(everMsg);
 
   box.appendChild(el('p', 'ks-otitle', '합쳐지는 순서'));
   var order = el('div', 'ks-order');
@@ -258,14 +252,12 @@
   box.appendChild(el('p', 'ks-tip', '1초 안에 연달아 합치면 Ho Ho Ho! 점수가 최대 5배예요. 위쪽 점선을 넘게 쌓인 채로 잠깐 지나면 끝나요.'));
   root.appendChild(box);
 
-  // ---- 이번 주 순위표 ----
+  // ---- 역대 순위표 TOP 5 (난이도마다 따로) ----
   var boardData = null, boardText = '순위를 불러오는 중이에요…', boardLevel = 0;
-  var weekP = null, rankList = null, tabBtns = [];
+  var rankList = null, tabBtns = [];
   if (useRank) {
     var rank = el('div', 'ks-rank');
-    rank.appendChild(el('p', 'ks-rtitle', '🏆 이번 주 순위 TOP 10'));
-    weekP = el('p', 'ks-week', '');
-    rank.appendChild(weekP);
+    rank.appendChild(el('p', 'ks-rtitle', '🏆 역대 순위 TOP 5'));
     var tabs = el('div', 'ks-tabs');
     tabBtns = DNAME.map(function (n, i) {
       var b = el('button', 'ks-tab', n);
@@ -277,7 +269,7 @@
     rank.appendChild(tabs);
     rankList = el('div', '');
     rank.appendChild(rankList);
-    rank.appendChild(el('p', 'ks-note', '난이도마다 따로 매겨요. 점수가 높은 순서이고, 한 사람은 가장 좋은 기록 하나만 올라가요. 순위는 매주 월요일에 새로 시작해요. 역대 TOP 3 는 지금까지 모든 기록 중 1~3등이고 계속 남아요.'));
+    rank.appendChild(el('p', 'ks-note', '지금까지 모든 기록 중 난이도마다 1~5등이 계속 남아요. 점수가 높은 순서이고, 한 사람은 가장 좋은 기록 하나만 올라가요.'));
     root.appendChild(rank);
   }
 
@@ -286,22 +278,12 @@
     tabBtns.forEach(function (b, i) { b.className = (i === boardLevel) ? 'ks-tab ks-tabon' : 'ks-tab'; });
     rankList.innerHTML = '';
     if (!boardData) { rankList.appendChild(el('p', 'ks-empty', boardText)); return; }
-    weekP.textContent = boardData.week.label;
-    var rows = scoreRows((boardData.top || [])[boardLevel]);
+    if (!boardData.ever) { rankList.appendChild(el('p', 'ks-empty', '순위를 준비하고 있어요. 잠시 뒤에 다시 와 주세요.')); return; }
+    var rows = scoreRows(boardData.ever[boardLevel]);
     if (rows.length === 0) {
-      rankList.appendChild(el('p', 'ks-empty', '아직 이번 주 ' + DNAME[boardLevel] + ' 기록이 없어요. 첫 번째 주인공이 되어 보세요!'));
+      rankList.appendChild(el('p', 'ks-empty', '아직 ' + DNAME[boardLevel] + ' 기록이 없어요. 첫 번째 주인공이 되어 보세요!'));
     } else {
       rankList.appendChild(rankTable(rows));
-    }
-    // 역대 TOP 3: 순위 시트가 새 버전일 때만 (ever 가 오면) 보인다
-    if (boardData.ever) {
-      rankList.appendChild(el('p', 'ks-etitle', '👑 역대 TOP 3 · ' + DNAME[boardLevel]));
-      var ever = scoreRows(boardData.ever[boardLevel]);
-      if (ever.length === 0) {
-        rankList.appendChild(el('p', 'ks-empty', '아직 역대 기록이 없어요.'));
-      } else {
-        rankList.appendChild(rankTable(ever));
-      }
     }
   }
   function scoreRows(rows) {   // 산타 기록만 (다른 게임 기록이 섞여 오면 버림)
@@ -344,10 +326,6 @@
     });
   }
 
-  function myIndex(rows) {
-    for (var i = 0; rows.length > i; i++) { if (rows[i].name === myName) { return i; } }
-    return -1;
-  }
 
   // ---- 게임 상태 ----
   var M = null, E = null, walls = [], bodies = [], Q = [];
@@ -540,7 +518,6 @@
     score = 0; drops = 0; danger = 0; chain = 0; topL = 0; isOver = false; started = false;
     overBox.style.display = 'none';
     rankMsg.textContent = '';
-    everMsg.textContent = '';
     cur = { l: 1 }; next = { l: 0 };
     build();
     best = +(store(bk()) || 0);
@@ -561,29 +538,18 @@
     if (!useRank) { return; }
     if (1 > score) { rankMsg.textContent = '아직 점수가 없어요. 다시 해 볼까요?'; return; }
     var lv = dIndex();
-    rankMsg.textContent = '이번 주 순위에 올리는 중이에요…';
+    rankMsg.textContent = '순위에 올리는 중이에요…';
     callRank({ action: 'add', level: lv, score: score, drops: drops, top: topL, ms: Math.round(now - startT), name: myName }, function (d) {
       if (!d) { rankMsg.textContent = '순위에 못 올렸어요. 인터넷 연결을 확인해 주세요.'; return; }
       if (!d.ok) { rankMsg.textContent = '순위에 못 올렸어요. (' + d.error + ')'; return; }
       boardData = d;
       boardLevel = lv;
       renderBoard();
-      var idx = myIndex((d.top || [])[lv] || []);
-      if (d.rank > 0) {
-        rankMsg.textContent = '🏆 이번 주 ' + DNAME[lv] + ' ' + d.rank + '등에 올랐어요!';
-      } else if (idx !== -1) {
-        rankMsg.textContent = '이번 주 내 최고 기록은 그대로 ' + DNAME[lv] + ' ' + (idx + 1) + '등이에요.';
-      } else {
-        rankMsg.textContent = '아쉽게 10등 안에는 못 들었어요. 한 판 더?';
-      }
-      // 역대 순위 알림: 3등 안이면 계속 남고, 4등 밑이면 몇 등 점수였는지만 알려 준다
-      if (d.everRank) {
-        var em = '';
-        if (d.everSaved) { em = '👑 역대 ' + DNAME[lv] + ' ' + d.everRank + '등! 이 기록은 계속 남아요.'; }
-        else if (d.everMine) { em = '역대 ' + DNAME[lv] + '에는 내 예전 ' + d.everMine + '등 기록이 그대로 남아 있어요.'; }
-        else { em = '역대로 치면 ' + d.everRank + '등 점수예요. 3등 안에 들어야 역대 기록에 남아요.'; }
-        everMsg.textContent = em;
-      }
+      // 5등 안이면 계속 남고, 6등 밑이면 몇 등 점수였는지만 알려 준다
+      if (d.everSaved) { rankMsg.textContent = '🏆 역대 ' + DNAME[lv] + ' ' + d.everRank + '등! 이 기록은 계속 남아요.'; }
+      else if (d.everMine) { rankMsg.textContent = '내 예전 기록(역대 ' + DNAME[lv] + ' ' + d.everMine + '등)이 더 좋아서 그대로 남아 있어요.'; }
+      else if (d.everRank) { rankMsg.textContent = '역대로 치면 ' + d.everRank + '등 점수예요. 5등 안에 들어야 순위에 남아요.'; }
+      else { rankMsg.textContent = '순위에 올렸어요.'; }
     });
   }
 
