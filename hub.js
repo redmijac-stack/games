@@ -21,8 +21,8 @@
 
   var css = [
     '#kkm-games{max-width:760px;margin:20px auto;color:#222;font-family:inherit;}',
-    '#kkm-games .kg-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px;}',
-    '#kkm-games .kg-tab{font:inherit;font-size:15px;font-weight:bold;line-height:1.2;min-height:40px;padding:6px 16px;margin:0;border-radius:999px;border:2px solid #f0a020;background:#fff;color:#b26a00;cursor:pointer;box-shadow:none;}',
+    '#kkm-games .kg-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 16px;}',
+    '#kkm-games .kg-tab{font:inherit;font-size:14px;font-weight:bold;line-height:1.2;min-height:38px;padding:5px 12px;margin:0;border-radius:999px;border:2px solid #f0a020;background:#fff;color:#b26a00;cursor:pointer;box-shadow:none;}',
     '#kkm-games .kg-tab.kg-on{background:#f0a020;color:#fff;}',
     '#kkm-games .kg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:0;padding:0;}',
     '#kkm-games .kg-card{display:block;position:relative;text-align:left;font:inherit;padding:0;margin:0;border:1px solid #e8e2d4;border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);color:#222;width:100%;}',
